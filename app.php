@@ -5,21 +5,27 @@ session_start();
 // jika belum ada data
 if (!isset($_SESSION['product'])) {
     $_SESSION['product'] = [
-        ['name' => 'Laptop', 'cost' => 8500000, 'stock' => 3],
-        ['name' => 'Mouse', 'cost' => 150000, 'stock' => 10],
+        ['name' => 'Laptop', 'cost' => 8500000, 'updated_at' => date('Y-m-d H:i:s'), 'stock' => 3],
+        ['name' => 'Mouse', 'cost' => 150000, 'updated_at' => date('Y-m-d H:i:s'), 'stock' => 10],
     ];
 }
 
 // fungsi tambah product
 if (isset($_POST['add'])) {
-    $name = $_POST['name'];
-    $cost = $_POST['cost'];
-    $stock = $_POST['stock'];
+    $name = htmlspecialchars($_POST['name']);
+    $cost = (int)$_POST['cost'];
+    $stock = (int)$_POST['stock'];
+
+    // buat validasi biar ga kosong dan minus
+    if (empty($name) || $cost < 0 || $stock < 0) {
+        die("Data tidak valid!");
+    }
 
     $_SESSION['product'][] = [
         'name' => $name,
         'cost' => $cost,
         'stock' => $stock,
+        'updated_at' => date('Y-m-d H:i:s')
     ];
 
     header('location: app.php');
@@ -45,6 +51,7 @@ if (isset($_POST['update'])) {
     $_SESSION['product'][$index]['name'] = $name;
     $_SESSION['product'][$index]['cost'] = $cost;
     $_SESSION['product'][$index]['stock'] = $stock;
+    $_SESSION['product'][$index]['updated_at'] = date('Y-m-d H:i:s');
 
     header('location: app.php');
     exit;
@@ -101,6 +108,7 @@ if (isset($_GET['delete'])) {
                 <th>Nama</th>
                 <th>Harga</th>
                 <th>Stok</th>
+                <th>Terakhir diubah</th>
                 <th>Aksi</th>
             </tr>
         </thead>
@@ -112,6 +120,7 @@ if (isset($_GET['delete'])) {
                         <td><?= htmlspecialchars($product['name']); ?></td>
                         <td><?= $product['cost']; ?></td>
                         <td><?= $product['stock']; ?></td>
+                        <td><?= $product['updated_at']; ?></td>
                         <td>
                             <a href="?edit=<?= $i; ?>">EDIT</a> |
                             <a href="?delete=<?= $i; ?>" onclick="return confirm('yakin hapus?')">HAPUS</a>
